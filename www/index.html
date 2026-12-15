@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blix AI</title>
+<style>
+:root{--b:#0a6cff;--bd:#0040c8;--n:#0d1b4a;--bg:#fff;--s:#eef4ff;--l:#dbe6fb;--t:#16213f;--m:#5b6b8c}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px}
+.ic{width:40px;height:40px;border-radius:12px;font-size:20px;color:var(--m)}
+.ic:active{background:var(--s)}
+#model{flex:1;min-width:0;max-width:240px;margin:0 auto;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:600;color:var(--t);text-align:center;text-align-last:center}
+#chat{flex:1;overflow-y:auto;padding:8px 16px 16px}
+#wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.empty{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 8px;max-width:520px;margin:0 auto}
+.empty img{width:72px;border-radius:18px;margin-bottom:14px}
+.empty h1{font:500 30px/1.2 Georgia,"Times New Roman",serif;color:var(--n);margin-bottom:8px}
+.empty p{color:var(--m);margin-bottom:20px}
+.sg{display:flex;flex-direction:column;gap:8px;width:100%}
+.sg button{border:1px solid var(--l);border-radius:16px;padding:12px 14px;text-align:left;color:var(--t)}
+.sg button:active{background:var(--s)}
+.msg{overflow-wrap:anywhere;word-wrap:break-word}
+.msg.user{align-self:flex-end;max-width:85%;background:var(--s);padding:10px 16px;border-radius:20px;white-space:pre-wrap}
+.msg.ai{display:flex;gap:12px;align-items:flex-start}
+.msg.ai .av{width:28px;height:28px;border-radius:8px;flex:none;margin-top:2px}
+.msg.ai .c{min-width:0;flex:1}
+.msg pre{background:var(--n);color:#e8f0ff;padding:12px;border-radius:12px;overflow-x:auto;margin:8px 0;font-size:13px;line-height:1.5}
+.msg code{background:var(--s);padding:1px 6px;border-radius:6px;font-size:.9em}
+.msg pre code{background:none;padding:0}
+details{margin-bottom:10px;border-left:3px solid var(--l);padding:2px 12px;color:var(--m);font-size:14px}
+details summary{color:var(--bd);font-weight:600;cursor:pointer}
+.file{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid var(--l);border-radius:16px}
+.file span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file button{background:var(--b);color:#fff;border-radius:12px;padding:8px 14px;font-weight:600}
+.dots{display:inline-block;color:var(--b);animation:p 1s infinite}@keyframes p{50%{opacity:.3}}
+footer{padding:4px 12px 10px}
+.card{max-width:720px;margin:0 auto;border:1px solid var(--l);border-radius:26px;padding:10px 12px 8px;box-shadow:0 2px 14px rgba(10,108,255,.08);background:#fff}
+.card:focus-within{border-color:var(--b)}
+#in{width:100%;border:0;outline:none;resize:none;max-height:140px;padding:4px 4px 6px;background:transparent}
+.bar{display:flex;align-items:center;gap:6px}
+.ab{width:38px;height:38px;border-radius:50%;font-size:18px;flex:none}
+.ab:active{background:var(--s)}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:999px;border:1px solid var(--l);color:var(--m);font-size:14px;font-weight:600}
+.chip.on{background:var(--b);border-color:var(--b);color:#fff}
+#send{width:38px;height:38px;border-radius:50%;background:var(--b);color:#fff;font-size:17px;margin-left:auto}
+#send:disabled{background:var(--l)}
+#atts{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}#atts:empty{display:none}
+.at{flex:none;display:flex;align-items:center;gap:6px;background:var(--s);border-radius:12px;padding:4px 8px;font-size:13px;max-width:180px}
+.at img{width:36px;height:36px;object-fit:cover;border-radius:8px}
+.at span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.at button{color:var(--m);font-size:16px}
+.th{display:block;width:120px;max-width:100%;border-radius:12px;margin-bottom:6px}
+.ft{background:rgba(255,255,255,.7);border-radius:10px;padding:4px 8px;margin-bottom:6px;font-size:14px}
+#drawer{position:fixed;inset:0;display:none;z-index:5}
+#drawer.open{display:flex}
+#drawer .bk{flex:1;background:rgba(13,27,74,.4)}
+#drawer aside{order:-1;width:82%;max-width:320px;background:#fff;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 12px 12px}
+.brand{display:flex;align-items:center;gap:10px;font:500 22px Georgia,serif;color:var(--n);padding:0 4px}
+.brand img{width:32px;border-radius:9px}.brand b{color:var(--b);font-weight:600}
+.new{background:var(--s);color:var(--bd);border-radius:14px;padding:12px;font-weight:700;margin:14px 0 10px;text-align:left}
+.lb{font-size:13px;color:var(--m);padding:6px 10px}
+#list{flex:1;overflow-y:auto}
+.h{display:flex;align-items:center;border-radius:12px}
+.h.act{background:var(--s)}
+.h button:first-child{flex:1;text-align:left;padding:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h button:last-child{color:var(--m);padding:10px}
+dialog{border:0;border-radius:22px;padding:18px;width:min(92vw,440px);margin:auto;max-height:90vh}
+dialog::backdrop{background:rgba(13,27,74,.4)}
+dialog h3{margin-bottom:6px;font:500 22px Georgia,serif}
+dialog label{display:block;font-size:13px;color:var(--m);margin-top:10px}
+dialog input,dialog textarea{width:100%;border:1px solid var(--l);border-radius:12px;padding:9px;background:var(--s)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.acts button{padding:10px 16px;border-radius:12px;font-weight:700;color:var(--bd)}
+.acts .pri{background:var(--b);color:#fff}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--n);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9;max-width:90%}
+</style></head><body>
+<header>
+  <button class="ic" id="menu" aria-label="Sejarah">☰</button>
+  <select id="model"></select>
+  <button class="ic" id="gear" aria-label="Tetapan">⚙</button>
+</header>
+<div id="chat"></div>
+<footer><div class="card">
+  <div id="atts"></div>
+  <textarea id="in" rows="1" placeholder="Bual dengan Blix…"></textarea>
+  <div class="bar"><button class="ab" id="clip" aria-label="Lampiran">📎</button><button class="ab" id="cam" aria-label="Kamera">📷</button><button class="chip" id="think">🧠 Thinking</button><button id="send" aria-label="Hantar">➤</button></div>
+</div></footer>
+<div id="drawer"><div class="bk"></div><aside>
+  <div class="brand"><img src="logo.png" alt="">Blix <b>AI</b></div>
+  <button class="new" id="new">＋ Sembang baharu</button><div class="lb">Terkini</div>
+  <div id="list"></div>
+</aside></div>
+<dialog id="set"><h3>Tetapan</h3>
+  <label>Cloudflare Account ID</label><input id="acc" autocomplete="off">
+  <label>API Token (Workers AI)</label><input id="tok" type="password" autocomplete="off">
+  <label>Sifat &amp; gaya AI</label><textarea id="per" rows="5"></textarea>
+  <label>Model gambar (vision)</label><input id="vis">
+  <label>Max token jawapan</label><input id="mx" type="number" min="128" max="4096">
+  <label>Mesej lepas dihantar sebagai konteks</label><input id="ctx" type="number" min="1" max="20">
+  <div class="acts"><button id="cancel">Batal</button><button class="pri" id="save">Simpan</button></div>
+</dialog>
+<input type="file" id="file" multiple accept="image/*,text/*,.md,.csv,.json,.xml,.html,.css,.js,.ts,.py,.java,.kt,.sql,.log,.yml,.yaml,.sh" hidden>
+<input type="file" id="camin" accept="image/*" capture="environment" hidden>
+<div id="toast"></div>
+<script>
+const MODELS=[
+ {id:"@cf/ibm-granite/granite-4.0-h-micro",name:"Granite 4.0 Micro (jimat)",q:0},
+ {id:"@cf/meta/llama-3.1-8b-instruct-fp8",name:"Llama 3.1 8B",q:0},
+ {id:"@cf/qwen/qwen3-30b-a3b-fp8",name:"Qwen 3",q:1}];
+const $=s=>document.querySelector(s);
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let chats=ld("chats",[]),cur=null,cfg=ld("cfg",{acc:"",tok:"",mx:1024,ctx:6,vis:""}),atts=[],VIS="@cf/google/gemma-3-12b-it",model=ld("model",MODELS[0].id),think=ld("think",false),busy=false;
+const files={};let fid=0;
+const PERSONA="Kamu Blix, AI wanita yang mesra, ceria, santai dan penyayang, bukan kaku. Kamu fasih semua bahasa: balas dalam bahasa yang pengguna guna (boleh selitkan slanga ringan, emoji sekali-sekala). Kamu pakar coding: beri kod yang betul dan kemas, penjelasan pendek. Jawab ringkas, jelas dan jujur; tanya balik jika kurang jelas.";
+const FILER=" Jika pengguna minta fail/dokumen/kod untuk dimuat turun, tulis blok ```file:nama.ext\nisi fail\n``` (penerangan ringkas sahaja).";
+const SUG=["Ajar saya coding Python 🐍","Buatkan fail resume untuk saya","Ceritakan jenaka lucu 😄"];
+const sysP=()=>(cfg.persona&&cfg.persona.trim()||PERSONA)+FILER;
+const THINK=" Fikir dahulu dalam <think>...</think> (ringkas), kemudian beri jawapan akhir.";
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2800)}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function md(s){
+ let o="",parts=s.split(/```/);
+ parts.forEach((p,i)=>{
+  if(i%2){o+="<pre><code>"+esc(p.replace(/^[^\n]*\n/,""))+"</code></pre>"}
+  else o+=esc(p).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+ });return o}
+function render(m){
+ let c=m.content||"",th=m.reasoning||"";
+ const t=c.match(/<think>([\s\S]*?)(<\/think>|$)/);
+ if(t){th=(th+"\n"+t[1]).trim();c=c.replace(t[0],"")}
+ let fh="";
+ c=c.replace(/```file:([^\n]+)\n([\s\S]*?)```/g,(_,n,b)=>{n=n.trim().replace(/[\\/:*?"<>|]/g,"_");const k="f"+(++fid);files[k]={n,b};fh+=`<div class="file">📄<span>${esc(n)}</span><button data-f="${k}">Muat turun</button></div>`;return ""});
+ return (th?`<details><summary>Proses berfikir</summary>${md(th.trim())}</details>`:"")+md(c.trim())+fh}
+function draw(){
+ const box=$("#chat"),c=chats.find(x=>x.id===cur);
+ if(!c||!c.msgs.length){
+  const t=new Date().getHours(),g=t<11?"Selamat pagi":t<15?"Selamat tengah hari":t<19?"Selamat petang":"Selamat malam";
+  box.innerHTML=`<div class="empty"><img src="logo.png" alt=""><h1>${g}! ✨</h1><p>Blix di sini. Nak tanya, bersembang atau cipta sesuatu hari ini?</p><div class="sg">${SUG.map(s=>`<button data-s="${s}">${s}</button>`).join("")}</div></div>`;return}
+ const w=document.createElement("div");w.id="wrap";
+ c.msgs.forEach(m=>{const d=document.createElement("div");d.className="msg "+(m.role=="user"?"user":"ai");
+  if(m.role=="user")d.innerHTML=(m.att||[]).map(a=>a.th?`<img class="th" src="${a.th}">`:`<div class="ft">📄 ${esc(a.n)}</div>`).join("")+esc(m.content);
+  else d.innerHTML='<img class="av" src="logo.png" alt=""><div class="c">'+(m.pending?'<span class="dots">●●●</span>':render(m))+'</div>';
+  w.appendChild(d)});
+ box.innerHTML="";box.appendChild(w);box.scrollTop=box.scrollHeight}
+function hist(){
+ const l=$("#list");l.innerHTML="";
+ chats.slice().sort((a,b)=>b.ts-a.ts).forEach(c=>{
+  const d=document.createElement("div");d.className="h"+(c.id==cur?" act":"");
+  d.innerHTML=`<button>${esc(c.title)}</button><button aria-label="Padam">🗑</button>`;
+  d.children[0].onclick=()=>{cur=c.id;sv("cur",cur);draw();hist();$("#drawer").classList.remove("open")};
+  d.children[1].onclick=()=>{if(confirm("Padam sembang ini?")){chats=chats.filter(x=>x.id!=c.id);sv("chats",chats);if(cur==c.id)newChat();else hist()}};
+  l.appendChild(d)})}
+function newChat(){cur=null;draw();hist();$("#drawer").classList.remove("open")}
+function opts(){const s=$("#model");s.innerHTML=MODELS.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");s.value=model}
+function ui(){$("#think").classList.toggle("on",think)}
+function reply(r){
+ const x=r.result||r,ch=x.choices&&x.choices[0]&&x.choices[0].message;
+ let content=(ch&&ch.content)??x.response??"";
+ if(typeof content!=="string")content=JSON.stringify(content);
+ return{content,reasoning:(ch&&(ch.reasoning_content||ch.reasoning))||""}}
+async function send(){
+ const txt=$("#in").value.trim();if((!txt&&!atts.length)||busy)return;
+ if(!cfg.acc||!cfg.tok){toast("Isi Account ID & API Token dahulu");openSet();return}
+ const A=atts.splice(0),imgs=A.filter(a=>a.t=="img"),tf=A.filter(a=>a.t=="txt");
+ let c=chats.find(x=>x.id===cur);
+ if(!c){c={id:Date.now()+"",title:(txt||A[0].n).slice(0,40),ts:Date.now(),msgs:[]};chats.push(c);cur=c.id;sv("cur",cur)}
+ c.msgs.push({role:"user",content:txt,att:A.map(a=>({t:a.t,n:a.n,th:a.th}))});
+ $("#in").value="";$("#in").style.height="auto";drawAtts();
+ const hm=c.msgs.slice(-Math.max(1,+cfg.ctx||6)).map(m=>({role:m.role=="user"?"user":"assistant",content:(m.role=="user"?m.content:(m.raw||m.content))}));
+ let full=txt||"Terangkan lampiran ini.";
+ tf.forEach(a=>full+=`\n\n[Fail: ${a.n}]\n${a.text}`);
+ let use=model;
+ if(imgs.length){use=(cfg.vis||VIS).trim();toast("Gambar dikesan: guna model vision")}
+ const L=hm.length-1;
+ hm[L].content=imgs.length?[{type:"text",text:full},...imgs.map(i=>({type:"image_url",image_url:{url:i.data}}))]:full;
+ if(!imgs.length&&MODELS.find(m=>m.id==use&&m.q))hm[L].content+=think?" /think":" /no_think";
+ const sys=sysP()+(think?THINK:"");
+ const ai={role:"ai",content:"",pending:true};c.msgs.push(ai);c.ts=Date.now();busy=true;$("#send").disabled=true;draw();hist();
+ try{
+  const res=await fetch(`https://api.cloudflare.com/client/v4/accounts/${cfg.acc.trim()}/ai/run/${use}`,{method:"POST",headers:{"Authorization":"Bearer "+cfg.tok.trim(),"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:sys},...hm],max_tokens:Math.min(4096,(+cfg.mx||1024)*(think?2:1))})});
+  const j=await res.json();
+  if(!res.ok||j.success===false)throw new Error((j.errors&&j.errors[0]&&j.errors[0].message)||"Ralat "+res.status);
+  const r=reply(j);ai.content=r.content;ai.reasoning=r.reasoning;ai.raw=r.content;
+  if(!ai.content&&!ai.reasoning)ai.content="(Tiada jawapan)";
+ }catch(e){ai.content="⚠ "+e.message}
+ delete ai.pending;busy=false;$("#send").disabled=false;
+ try{sv("chats",chats)}catch{toast("Storan penuh: padam sembang lama")}
+ draw();hist()}
+const TXT=/\.(txt|md|csv|json|xml|html?|css|js|ts|py|java|kt|sql|log|ya?ml|sh)$/i;
+function shrink(src,name){return new Promise(ok=>{const i=new Image();i.onload=()=>{const f=(w,q)=>{const s=Math.min(1,w/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)};atts.push({t:"img",n:name,data:f(1024,.8),th:f(160,.6)});ok()};i.onerror=()=>{toast("Gambar tidak sah");ok()};i.src=src})}
+async function addFiles(e){
+ for(const f of e.target.files){
+  if(atts.length>=4){toast("Maksimum 4 lampiran");break}
+  if(f.type.startsWith("image/"))await shrink(URL.createObjectURL(f),f.name);
+  else if(TXT.test(f.name)||f.type.startsWith("text/")){let t=await f.text();if(t.length>12000){t=t.slice(0,12000)+"\n…(dipotong)";toast("Fail dipotong kepada 12,000 aksara")}atts.push({t:"txt",n:f.name,text:t})}
+  else toast(f.name+": format belum disokong (PDF/DOCX)")}
+ e.target.value="";drawAtts()}
+function drawAtts(){
+ const b=$("#atts");b.innerHTML="";
+ atts.forEach((a,i)=>{const d=document.createElement("div");d.className="at";d.innerHTML=(a.th?`<img src="${a.th}">`:"📄")+`<span>${esc(a.n)}</span><button aria-label="Buang">✕</button>`;d.querySelector("button").onclick=()=>{atts.splice(i,1);drawAtts()};b.appendChild(d)})}
+$("#clip").onclick=()=>$("#file").click();
+$("#file").onchange=addFiles;$("#camin").onchange=addFiles;
+$("#cam").onclick=async()=>{
+ if(atts.length>=4){toast("Maksimum 4 lampiran");return}
+ const P=window.Capacitor&&Capacitor.Plugins;
+ if(P&&P.Camera){try{const p=await P.Camera.getPhoto({quality:80,resultType:"base64",source:"CAMERA",width:1280,correctOrientation:true});await shrink("data:image/"+(p.format||"jpeg")+";base64,"+p.base64String,"foto-"+Date.now()%10000+".jpg");drawAtts()}catch(e){if(!/cancel/i.test(e.message))toast("Kamera: "+e.message)}}
+ else $("#camin").click()};
+async function dl(k){
+ const f=files[k];if(!f)return;
+ const P=window.Capacitor&&Capacitor.Plugins;
+ try{
+  if(P&&P.Filesystem&&P.Share){
+   const w=await P.Filesystem.writeFile({path:f.n,data:f.b,directory:"CACHE",encoding:"utf8"});
+   await P.Share.share({title:f.n,url:w.uri,dialogTitle:"Simpan / kongsi "+f.n});
+  }else{
+   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([f.b]));a.download=f.n;a.click();toast("Dimuat turun: "+f.n)}
+ }catch(e){if(!/cancel/i.test(e.message))toast("Gagal: "+e.message)}}
+function openSet(){$("#acc").value=cfg.acc;$("#tok").value=cfg.tok;$("#mx").value=cfg.mx;$("#ctx").value=cfg.ctx;$("#vis").value=cfg.vis||"";$("#per").value=cfg.persona||PERSONA;$("#set").showModal()}
+$("#send").onclick=send;
+$("#in").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+"px"});
+$("#chat").onclick=e=>{const b=e.target.closest("[data-f]");if(b)return dl(b.dataset.f);const s=e.target.closest("[data-s]");if(s){$("#in").value=s.dataset.s;send()}};
+$("#think").onclick=()=>{think=!think;sv("think",think);ui();toast(think?"Mod Thinking dihidupkan":"Mod Thinking dimatikan")};
+$("#model").onchange=e=>{model=e.target.value;sv("model",model)};
+$("#menu").onclick=()=>$("#drawer").classList.add("open");
+$("#drawer .bk").onclick=()=>$("#drawer").classList.remove("open");
+$("#new").onclick=newChat;$("#gear").onclick=openSet;$("#cancel").onclick=()=>$("#set").close();
+$("#save").onclick=()=>{cfg={acc:$("#acc").value,tok:$("#tok").value,mx:+$("#mx").value||1024,ctx:+$("#ctx").value||6,vis:$("#vis").value,persona:$("#per").value.trim()==PERSONA?"":$("#per").value};sv("cfg",cfg);$("#set").close();toast("Disimpan")};
+cur=ld("cur",null);if(!chats.find(x=>x.id===cur))cur=null;
+opts();ui();draw();hist();
+</script></body></html>

@@ -1,0 +1,7 @@
+{
+  "appId": "com.blix.ai",
+  "appName": "Blix AI",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}
